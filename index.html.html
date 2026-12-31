@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Upgrade Kashish — Growth Notes &amp; Blind Spots</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--desk:#132a2e;--folder:#e3b565;--paper:#fffdf5;--ink:#1e2430;--red:#c92a2a;--tape:#f4e3a1}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:16px 14px 40px;color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;background:radial-gradient(circle at 50% 0,#3d6a68,var(--desk) 55%,#081416) fixed}
+.wrap{max-width:430px;margin:auto}
+.tray{display:flex;gap:10px;margin-bottom:18px}
+.slot{flex:1;height:58px;border:2px dashed #ffffff66;border-radius:8px;display:grid;place-items:center;font-size:26px;color:#fff8}
+.slot.got{background:var(--paper);border:0;transform:rotate(-4deg);animation:drop .5s;box-shadow:0 6px 12px #0008}
+.tab{display:inline-block;background:var(--folder);padding:6px 20px;border-radius:12px 12px 0 0;font-family:'Special Elite',monospace}
+.folder{background:var(--folder);border-radius:0 14px 14px 14px;padding:12px;box-shadow:0 18px 40px #000a}
+main{background:var(--paper) repeating-linear-gradient(#0000 0 27px,#4a7bd01c 27px 28px);border-radius:6px;padding:22px 16px;position:relative;animation:slide .45s}
+main:before{content:"";position:absolute;top:-10px;left:36%;width:28%;height:22px;background:var(--tape);opacity:.9;transform:rotate(-3deg)}
+h1{font:30px/1.15 'Special Elite',monospace;margin:6px 0 10px}p{margin:8px 0}
+button,textarea,input{font:inherit;width:100%;margin-top:11px;color:var(--ink);border-radius:10px;border:2px solid var(--ink)}
+button{padding:13px;background:#fff;text-align:left;cursor:pointer;box-shadow:3px 4px 0 var(--ink);transition:transform .12s}
+button:active:not(:disabled){transform:translate(3px,4px);box-shadow:none}
+button[aria-pressed=true]{background:var(--tape);transform:rotate(-1.2deg) scale(1.02)}
+button[aria-pressed=true]:after{content:"📌";float:right}
+.go{background:var(--red);color:#fff;text-align:center;font:21px 'Special Elite',monospace}
+button:disabled{opacity:.55;cursor:default}
+textarea,input{padding:12px;background:#fff}
+textarea{min-height:90px}
+.emoji-input{font-size:32px;text-align:center;letter-spacing:6px;min-height:64px}
+.quick-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{width:auto;margin:0;padding:8px 12px;font-size:22px;box-shadow:2px 3px 0 var(--ink)}
+.chip:after{content:none!important}
+.hidden{display:none}
+:focus-visible{outline:4px solid #4a9bd0}
+.stamp{display:block;width:max-content;max-width:100%;margin:14px auto;padding:4px 16px;color:var(--red);border:5px double var(--red);border-radius:8px;font:26px 'Special Elite',monospace;transform:rotate(-9deg);animation:slam .5s cubic-bezier(.2,1.5,.4,1)}
+.secret{background:var(--ink);color:var(--ink);border-radius:8px;padding:12px;cursor:pointer}
+.secret.open{background:var(--tape)}
+.big{font-size:74px;text-align:center;animation:hunt 2.4s ease-in-out infinite}
+.hint{font-size:13px;opacity:.75;margin-top:4px}
+@keyframes hunt{25%{transform:translate(-18px,6px) rotate(-10deg)}75%{transform:translate(18px,-6px) rotate(10deg)}}
+@keyframes slam{from{transform:scale(3) rotate(8deg);opacity:0}}
+@keyframes slide{from{transform:translateX(60px) rotate(3deg);opacity:0}}
+@keyframes drop{from{transform:translateY(-40px) scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="wrap"><div class="tray" aria-label="Growth notes progress"><div class="slot">?</div><div class="slot">?</div><div class="slot">?</div></div>
+<div class="tab">Upgrade Kashish</div><div class="folder"><main id="app"></main></div></div>
+<script>
+// EDIT THESE TWO LINES
+const SHEET_URL = "";  // paste your Apps Script web app link (ends in /exec)
+const FACT = "Placeholder: a fun fact about me.";
+
+const POWERS = ["💡 Endless ideas","🧘 Calm under pressure","🎧 Really listens","🚀 Gets things done","🤝 Makes people feel included","✨ Other"];
+const QUESTS = ["👂 Listening before replying","✅ Finishing what I start","🗣️ Explaining things simply","⏳ Being patient","🙋 Asking for help sooner","✨ Other"];
+const QUICK_STICKERS = ["🔥","🧠","😂","💯","🫶","🚀","🫠","☕","🎯","🤝"];
+
+const data = {}, app = document.getElementById("app");
+let step = 0, audio;
+
+function thunk(){try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(50,t+.15);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.2)}catch(e){}}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;app.append(e);return e}
+function page(title,sub){app.textContent="";app.style.animation="none";app.offsetWidth;app.style.animation="";el("h1",title);if(sub)el("p",sub);scrollTo(0,0)}
+function next(label,fn){const b=el("button",label,"go");b.onclick=()=>{thunk();fn()};return b}
+function choices(list,pick){const all=list.map((t,i)=>{const b=el("button",t);b.setAttribute("aria-pressed","false");b.onclick=()=>{thunk();all.forEach(x=>x.setAttribute("aria-pressed",x===b));pick(t,i)};return b});return all}
+function box(hint){const t=el("textarea","");t.placeholder=hint;t.setAttribute("aria-label",hint);t.maxLength=600;return t}
+function input(hint,cls){const i=el("input","");i.type="text";i.placeholder=hint;i.setAttribute("aria-label",hint);if(cls)i.className=cls;return i}
+function collect(i,icon){const s=document.querySelectorAll(".slot")[i];s.textContent=icon;s.classList.add("got")}
+
+const screens=[
+()=>{page("Upgrade Kashish: No applause, just notes","Skip the praise. 3 quick steps, 2 minutes, anonymous—tell me what to keep sharp and what to fix.");
+  el("div","🛠️","big");next("Drop a note",go)},
+
+()=>{page("Step 1: Tag a sticker","Not looking for a rating—just a quick sticker or emoji tag for Kashish. Tap below to open your emoji keyboard and pick one or more.");
+  const field=input("😎🔥✨","emoji-input");
+  field.setAttribute("inputmode","text");
+  field.maxLength=80;
+  el("p","On desktop: press Win + . or Cmd + Ctrl + Space for emojis. Or tap a quick one:","hint");
+  const row=el("div",undefined,"quick-row");
+  let b;
+  const sync=()=>{b.disabled=!field.value.trim()};
+  QUICK_STICKERS.forEach(emoji=>{
+    const c=document.createElement("button");
+    c.type="button";c.textContent=emoji;c.className="chip";
+    c.onclick=()=>{thunk();field.value+=emoji;sync();field.focus()};
+    row.append(c);
+  });
+  field.oninput=sync;
+  b=next("Lock in sticker(s)",()=>{
+    data.sticker=field.value.trim();
+    const first=Array.from(data.sticker)[0]||"⭐";
+    collect(0,first);
+    go();
+  });
+  b.disabled=true;
+  setTimeout(()=>field.focus(),250)},
+
+()=>{page("Step 2: Worth keeping","What's one pattern in Kashish that actually works?");
+  let b, otherInput;
+  choices(POWERS,t=>{
+    data.power=t;
+    const isOther=t.includes("Other");
+    otherInput.classList.toggle("hidden",!isOther);
+    if(isOther)otherInput.focus();
+    b.disabled=false;
+  });
+  otherInput=input("Type the strength you'd pick…","hidden");
+  otherInput.maxLength=120;
+  el("p","When did you see it work? (optional)");
+  const t=box("That time when you…");
+  b=next("Save & continue",()=>{
+    if(data.power.includes("Other")&&!otherInput.value.trim()){otherInput.focus();return}
+    data.powerOther=data.power.includes("Other")?otherInput.value.trim():"";
+    data.good=t.value.trim();
+    collect(1,data.power.split(" ")[0]);
+    go();
+  });
+  b.disabled=true},
+
+()=>{page("Step 3: Where to upgrade","Point out a blind spot. What should Kashish change next?");
+  let b, otherInput;
+  choices(QUESTS,t=>{
+    data.quest=t;
+    const isOther=t.includes("Other");
+    otherInput.classList.toggle("hidden",!isOther);
+    if(isOther)otherInput.focus();
+    b.disabled=false;
+  });
+  otherInput=input("Type the blind spot you'd pick…","hidden");
+  otherInput.maxLength=120;
+  el("p","What should I try next time?");
+  const t=box("Next time, try…");
+  el("p","Bonus: three words for the changelog (optional)");
+  const w=box("Three words");
+  const m=el("p","");m.setAttribute("role","status");
+  b=next("Send growth note",async()=>{
+    if(data.quest.includes("Other")&&!otherInput.value.trim()){
+      m.textContent="Please type what the 'Other' blind spot is above.";
+      otherInput.focus();
+      return;
+    }
+    data.questOther=data.quest.includes("Other")?otherInput.value.trim():"";
+    data.tip=t.value.trim();
+    data.words=w.value.trim();
+    b.disabled=true;m.textContent="Sending your note…";
+    try{await send();collect(2,"🔎");go()}
+    catch(e){m.textContent="Couldn't send. Check your connection and tap again.";b.disabled=false}
+  });
+  b.disabled=true},
+
+()=>{page("Notes logged");el("div","Filed","stamp");thunk();
+  const s=el("button","Tap to unlock a fun fact","go");
+  s.onclick=()=>{thunk();s.className="secret open";s.textContent="🤫 "+FACT};
+  el("p",SHEET_URL?"Your anonymous note is saved. Real improvement starts here.":"Preview mode: nothing was saved.");
+  const sh=el("button","Pass Upgrade Kashish to someone else");
+  sh.onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Upgrade Kashish",url:location.href});else{await navigator.clipboard.writeText(location.href);sh.textContent="Link copied"}}catch(e){}}}
+];
+
+async function send(){
+  if(!SHEET_URL)return;
+  const r=await fetch(SHEET_URL,{method:"POST",body:JSON.stringify(data)});
+  if(!(await r.json()).ok)throw new Error("not saved");
+}
+function go(){screens[++step]()}
+screens[0]();
+</script></body></html>
