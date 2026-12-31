@@ -16,9 +16,9 @@ body{margin:0;min-height:100vh;padding:16px 14px 40px;color:var(--ink);font:600 
 main{background:var(--paper) repeating-linear-gradient(#0000 0 27px,#4a7bd01c 27px 28px);border-radius:6px;padding:22px 16px;position:relative;animation:slide .45s}
 main:before{content:"";position:absolute;top:-10px;left:36%;width:28%;height:22px;background:var(--tape);opacity:.9;transform:rotate(-3deg)}
 h1{font:30px/1.15 'Special Elite',monospace;margin:6px 0 10px}p{margin:8px 0}
-button,textarea,input{font:inherit;width:100%;margin-top:11px;color:var(--ink);border-radius:10px;border:2px solid var(--ink)}
-button{padding:13px;background:#fff;text-align:left;cursor:pointer;box-shadow:3px 4px 0 var(--ink);transition:transform .12s}
-button:active:not(:disabled){transform:translate(3px,4px);box-shadow:none}
+button,textarea,input,a.btn{font:inherit;width:100%;margin-top:11px;color:var(--ink);border-radius:10px;border:2px solid var(--ink);display:block;text-decoration:none}
+button,a.btn{padding:13px;background:#fff;text-align:left;cursor:pointer;box-shadow:3px 4px 0 var(--ink);transition:transform .12s}
+button:active:not(:disabled),a.btn:active{transform:translate(3px,4px);box-shadow:none}
 button[aria-pressed=true]{background:var(--tape);transform:rotate(-1.2deg) scale(1.02)}
 button[aria-pressed=true]:after{content:"📌";float:right}
 .go{background:var(--red);color:#fff;text-align:center;font:21px 'Special Elite',monospace}
@@ -45,12 +45,13 @@ textarea{min-height:90px}
 <div class="wrap"><div class="tray" aria-label="Growth notes progress"><div class="slot">?</div><div class="slot">?</div><div class="slot">?</div></div>
 <div class="tab">Upgrade Kashish</div><div class="folder"><main id="app"></main></div></div>
 <script>
-// EDIT THESE TWO LINES
+// EDIT THIS LINE IF NEEDED (keep your deployed Apps Script /exec URL)
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbylSXs7ZusotaT2QHpcGtuYEzanZezpPexJPuZJ_BJbUfUyDHWGsUQp38VwgT8y90hf/exec";  // paste your Apps Script web app link (ends in /exec)
-const FACT = "Placeholder: a fun fact about me.";
+const FACT = "You really thought I'd reveal my secrets that easily? Nice try! Just ask me instead. 😂, would love to have a chat and give you answers.";
+const WHATSAPP_URL = "https://wa.me/919781735920";
 
-const POWERS = ["💡 Endless ideas","🧘 Calm under pressure","🎧 Really listens","🚀 Gets things done","🤝 Makes people feel included","✨ Other"];
-const QUESTS = ["👂 Listening before replying","✅ Finishing what I start","🗣️ Explaining things simply","⏳ Being patient","🙋 Asking for help sooner","✨ Other"];
+const POWERS = ["💡 Endless ideas","🧘 Calm under pressure","🎧 Really listens","🚀 Gets things done","✨ I know something better"];
+const QUESTS = ["👂 Listening before replying","✅ Finishing what I start","🗣️ Explaining things simply","⏳ Being patient","🙋 Asking for help sooner","✨ I know something better"];
 const QUICK_STICKERS = ["🔥","🧠","😂","💯","🫶","🚀","🫠","☕","🎯","🤝"];
 
 const data = {}, app = document.getElementById("app");
@@ -70,7 +71,7 @@ const screens=[
   el("div","🛠️","big");next("Drop a note",go)},
 
 ()=>{page("Step 1: Tag a sticker","Not looking for a rating—just a quick sticker or emoji tag for Kashish. Tap below to open your emoji keyboard and pick one or more.");
-  const field=input("😎🔥✨","emoji-input");
+  const field=input("","emoji-input");
   field.setAttribute("inputmode","text");
   field.maxLength=80;
   el("p","On desktop: press Win + . or Cmd + Ctrl + Space for emojis. Or tap a quick one:","hint");
@@ -97,9 +98,9 @@ const screens=[
   let b, otherInput;
   choices(POWERS,t=>{
     data.power=t;
-    const isOther=t.includes("Other");
-    otherInput.classList.toggle("hidden",!isOther);
-    if(isOther)otherInput.focus();
+    const isCustom=t.includes("I know something better");
+    otherInput.classList.toggle("hidden",!isCustom);
+    if(isCustom)otherInput.focus();
     b.disabled=false;
   });
   otherInput=input("Type the strength you'd pick…","hidden");
@@ -107,8 +108,9 @@ const screens=[
   el("p","When did you see it work? (optional)");
   const t=box("That time when you…");
   b=next("Save & continue",()=>{
-    if(data.power.includes("Other")&&!otherInput.value.trim()){otherInput.focus();return}
-    data.powerOther=data.power.includes("Other")?otherInput.value.trim():"";
+    const isCustom=data.power.includes("I know something better");
+    if(isCustom&&!otherInput.value.trim()){otherInput.focus();return}
+    data.powerOther=isCustom?otherInput.value.trim():"";
     data.good=t.value.trim();
     collect(1,data.power.split(" ")[0]);
     go();
@@ -119,9 +121,9 @@ const screens=[
   let b, otherInput;
   choices(QUESTS,t=>{
     data.quest=t;
-    const isOther=t.includes("Other");
-    otherInput.classList.toggle("hidden",!isOther);
-    if(isOther)otherInput.focus();
+    const isCustom=t.includes("I know something better");
+    otherInput.classList.toggle("hidden",!isCustom);
+    if(isCustom)otherInput.focus();
     b.disabled=false;
   });
   otherInput=input("Type the blind spot you'd pick…","hidden");
@@ -132,12 +134,13 @@ const screens=[
   const w=box("Three words");
   const m=el("p","");m.setAttribute("role","status");
   b=next("Send growth note",async()=>{
-    if(data.quest.includes("Other")&&!otherInput.value.trim()){
-      m.textContent="Please type what the 'Other' blind spot is above.";
+    const isCustom=data.quest.includes("I know something better");
+    if(isCustom&&!otherInput.value.trim()){
+      m.textContent="Please type what you know is better above.";
       otherInput.focus();
       return;
     }
-    data.questOther=data.quest.includes("Other")?otherInput.value.trim():"";
+    data.questOther=isCustom?otherInput.value.trim():"";
     data.tip=t.value.trim();
     data.words=w.value.trim();
     b.disabled=true;m.textContent="Sending your note…";
@@ -150,8 +153,13 @@ const screens=[
   const s=el("button","Tap to unlock a fun fact","go");
   s.onclick=()=>{thunk();s.className="secret open";s.textContent="🤫 "+FACT};
   el("p",SHEET_URL?"Your anonymous note is saved. Real improvement starts here.":"Preview mode: nothing was saved.");
-  const sh=el("button","Pass Upgrade Kashish to someone else");
-  sh.onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Upgrade Kashish",url:location.href});else{await navigator.clipboard.writeText(location.href);sh.textContent="Link copied"}}catch(e){}}}
+  const wa=document.createElement("a");
+  wa.href=WHATSAPP_URL;
+  wa.target="_blank";
+  wa.rel="noopener noreferrer";
+  wa.className="btn";
+  wa.textContent="Message Kashish";
+  app.append(wa);}
 ];
 
 async function send(){
